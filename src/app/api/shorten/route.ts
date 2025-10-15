@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { generateShortCode } from "../../utils/generateShortCode";
 
 export async function POST(request: NextRequest) {
   try {
@@ -24,9 +25,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // TODO: generate short code
-    // TODO: store mapping
-    const shortCode = "abc123";
+    const shortCode = generateShortCode(body.url);
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
     const shortUrl = `${baseUrl}/${shortCode}`;
 
