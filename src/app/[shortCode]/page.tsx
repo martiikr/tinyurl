@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getUrl } from "../utils/storage";
+import { getUrl } from "../utils/redis-storage";
 
 export default async function ShortCodePage({
   params,

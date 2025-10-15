@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateShortCode } from "../../utils/generateShortCode";
-import { saveUrl, getShortCodeByUrl, getUrl, urlExists } from "../../utils/storage";
+import { saveShortCode, getUrl } from "../../utils/redis-storage";
 
 export async function POST(request: NextRequest) {
   try {
@@ -26,16 +26,10 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // check if url already shortened
-    let shortCode = getShortCodeByUrl(body.url);
-    const isExistingUrl = !!shortCode;
-
-    if (!shortCode) {
-      shortCode = generateShortCode(body.url);
-    }
+    const shortCode = generateShortCode(body.url);
+    const existingUrl = await getUrl(shortCode);
 
     // handle collision - different URLs producing same short code
-    const existingUrl = getUrl(shortCode);
     if (existingUrl && existingUrl !== body.url) {
       return NextResponse.json(
         { error: "Short code collision detected. Please try again." },
@@ -45,9 +39,10 @@ export async function POST(request: NextRequest) {
 
     // store the mapping
     if (!existingUrl) {
-      saveUrl(shortCode, body.url);
+      await saveShortCode(shortCode, body.url);
     }
-
+    
+    const isExistingUrl = !!existingUrl;
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
     const shortUrl = `${baseUrl}/${shortCode}`;
 
