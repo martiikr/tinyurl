@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateShortCode } from "../../utils/generateShortCode";
-import { saveUrl, getShortCodeByUrl } from "../../utils/storage";
+import { saveUrl, getShortCodeByUrl, getUrl, urlExists } from "../../utils/storage";
 
 export async function POST(request: NextRequest) {
   try {
@@ -34,8 +34,19 @@ export async function POST(request: NextRequest) {
       shortCode = generateShortCode(body.url);
     }
 
+    // handle collision - different URLs producing same short code
+    const existingUrl = getUrl(shortCode);
+    if (existingUrl && existingUrl !== body.url) {
+      return NextResponse.json(
+        { error: "Short code collision detected. Please try again." },
+        { status: 409 }
+      );
+    }
+
     // store the mapping
-    saveUrl(shortCode, body.url);
+    if (!existingUrl) {
+      saveUrl(shortCode, body.url);
+    }
 
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
     const shortUrl = `${baseUrl}/${shortCode}`;

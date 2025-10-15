@@ -9,6 +9,10 @@ export function getUrl(shortCode: string): string | undefined {
   return urlMap.get(shortCode);
 }
 
+export function urlExists(shortCode: string): boolean {
+  return urlMap.has(shortCode);
+}
+
 export function getShortCodeByUrl(url: string): string | undefined {
   for (const [code, storedUrl] of urlMap.entries()) {
     if (storedUrl === url) {
