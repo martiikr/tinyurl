@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { generateShortCode } from "../../utils/generateShortCode";
+import { saveUrl, getShortCodeByUrl } from "../../utils/storage";
 
 export async function POST(request: NextRequest) {
   try {
@@ -25,7 +26,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const shortCode = generateShortCode(body.url);
+    // check if url already shortened
+    let shortCode = getShortCodeByUrl(body.url);
+    const isExistingUrl = !!shortCode;
+
+    if (!shortCode) {
+      shortCode = generateShortCode(body.url);
+    }
+
+    // store the mapping
+    saveUrl(shortCode, body.url);
+
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000";
     const shortUrl = `${baseUrl}/${shortCode}`;
 
@@ -33,6 +44,7 @@ export async function POST(request: NextRequest) {
       originalUrl: body.url,
       shortUrl,
       shortCode,
+      message: isExistingUrl ? "URL was already shortened" : "Short URL generated",
     });
   } catch (error) {
     console.error("error", error);
