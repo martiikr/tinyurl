@@ -59,7 +59,6 @@ npm run dev
 - Add pagination for shortcodes list (gets slow with lots of URLs)
 - Maybe move redirect logic to middleware for better performance
 - Search/filter on the shortcodes page
-- Add TTL for URLs (auto-expire after X days)
+- Add TTL for URLs (to auto-expire after X days)
 - Per-IP rate limiting instead of global
 - Unit tests
-- Custom short codes (let users pick their own)
