@@ -2,6 +2,8 @@
 
 URL shortener built with Next.js 15 and Redis.
 
+Try it here [https://tinyurl-opal.vercel.app/](https://tinyurl-opal.vercel.app/)
+
 ## Features
 
 - Shorten URLs (uses MD5 hash for consistency)
