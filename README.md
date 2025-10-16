@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# TinyURL
+
+URL shortener built with Next.js 15 and Redis.
+
+## Features
+
+- Shorten URLs (uses MD5 hash for consistency)
+- Same URL always generates the same short code
+- Rate limiting: 10 requests per minute
+- View all shortened URLs at `/shortcodes`
+
+Built with Next.js 15, Upstash Redis (KV store), and Tailwind CSS.
 
 ## Getting Started
 
-First, run the development server:
+Started with the Next.js 15 starter template:
+```bash
+npx create-next-app@latest
+```
+
+Then added the URL shortening logic, Redis storage, and rate limiting.
+
+## Setup
+
+```bash
+npm install
+```
+
+Create `.env.local`:
+
+```
+KV_REST_API_URL=your_upstash_redis_rest_url
+KV_REST_API_TOKEN=your_upstash_redis_token
+NEXT_PUBLIC_BASE_URL=http://localhost:3000
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## How it works
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. User enters a URL
+2. Generate an 8-character code from MD5 hash of the URL (normalized to lowercase)
+3. Store the mapping in Redis using a hash
+4. When someone visits `/{shortCode}`, look up the original URL and redirect
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Scripts
 
-## Learn More
+- `npm run dev` - Dev server
+- `npm run build` - Production build
+- `npm start` - Start production server
 
-To learn more about Next.js, take a look at the following resources:
+## TODO 
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Handle collision case when different URLs produce same short code
+- Add pagination for shortcodes list (gets slow with lots of URLs)
+- Maybe move redirect logic to middleware for better performance
+- Search/filter on the shortcodes page
+- Add TTL for URLs (auto-expire after X days)
+- Per-IP rate limiting instead of global
+- Unit tests
+- Custom short codes (let users pick their own)

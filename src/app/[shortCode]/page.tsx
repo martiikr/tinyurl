@@ -7,7 +7,7 @@ export default async function ShortCodePage({
   params: Promise<{ shortCode: string }>;
 }) {
   const { shortCode } = await params;
-  const originalUrl = getUrl(shortCode);
+  const originalUrl = await getUrl(shortCode);
 
   if (originalUrl) {
     redirect(originalUrl.trim());
@@ -21,4 +21,3 @@ export default async function ShortCodePage({
     </div>
   );
 }
-

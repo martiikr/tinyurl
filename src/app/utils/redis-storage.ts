@@ -14,7 +14,6 @@ export const ratelimit = new Ratelimit({
 });
 
 // using redis hash to store all mappings in one key
-// probably should add TTL at some point
 export async function saveShortCode(shortCode: string, url: string) {
   await redis.hset("sc:index", { [shortCode]: url });
 }
@@ -27,4 +26,3 @@ export async function getAllUrls() {
   const urls = await redis.hgetall<Record<string, string>>("sc:index");
   return urls || {};
 }
-
