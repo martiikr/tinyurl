@@ -1,15 +1,17 @@
 "use client";
 
 import { useState, FormEvent } from "react";
-import { Link, AlertTriangle, Check, Loader2 } from "lucide-react";
+import { createShortCode } from "../actions/shortcodes";
+
+import { Link as LinkIcon, AlertTriangle, Check, Loader2 } from "lucide-react";
+import Link from "next/link";
 
 type SuccessData = {
-  shortUrl: string;
   originalUrl: string;
   shortCode: string;
 };
 
-export default function UrlForm() {
+const ShortCodeCreator = () => {
   const [url, setUrl] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [successData, setSuccessData] = useState<SuccessData | null>(null);
@@ -30,31 +32,17 @@ export default function UrlForm() {
     setSuccessData(null);
     setIsLoading(true);
 
-    try {
-      const res = await fetch("/api/shorten", {
-        method: "POST",
-        body: JSON.stringify({ url: urlValue }),
-        headers: { "Content-Type": "application/json" },
-      });
+    const responseData = await createShortCode(urlValue);
 
-      const responseData = await res.json();
-
-      if (!res.ok) {
-        setError(responseData.error || `HTTP error! status: ${res.status}`);
-        return;
-      }
-
-      if (responseData.shortUrl && responseData.originalUrl && responseData.shortCode) {
-        setSuccessData(responseData);
-        setUrl("");
-      }
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "An unexpected error occurred";
-      setError(errorMessage);
-    } finally {
+    if (responseData.error) {
+      setError(responseData.error);
       setIsLoading(false);
+      return;
     }
+
+    setSuccessData(responseData);
+    setUrl("");
+    setIsLoading(false);
   }
 
   return (
@@ -63,7 +51,7 @@ export default function UrlForm() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="relative">
-          <Link
+          <LinkIcon
             className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"
             size={16}
           />
@@ -106,21 +94,30 @@ export default function UrlForm() {
               <Check className="h-5 w-5 text-green-500" />
               <span className="font-semibold">Success!</span>
             </div>
-            <div className="flex flex-col space-y-1 text-sm">
-              <div>
-                <span className="font-semibold">Short URL: </span>
-                <a
+            <div className="flex flex-col space-y-1">
+              <div className="flex flex-wrap items-center gap-x-2 mb-4">
+                <span className="font-semibold">Short URL:</span>
+                <Link
                   href={`/${successData.shortCode}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-green-400 hover:underline"
                 >
-                  {successData.shortUrl}
-                </a>
+                  {successData.shortCode}
+                </Link>
               </div>
-              <div>
-                <span className="font-semibold">Original: </span>
-                <span className="break-all">{successData.originalUrl}</span>
+              <div className="flex flex-wrap items-center gap-x-2">
+                <span className="font-semibold text-gray-100">
+                  Original URL:
+                </span>
+                <a
+                  href={successData.originalUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-gray-200 hover:underline"
+                >
+                  {successData.originalUrl}
+                </a>
               </div>
             </div>
           </div>
@@ -128,5 +125,7 @@ export default function UrlForm() {
       </form>
     </section>
   );
-}
+};
+
+export default ShortCodeCreator;
 

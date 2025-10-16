@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import UrlForm from "./components/UrlForm";
+import ShortCodeCreator from "./components/ShortCodeCreator";
 
 export default function Home() {
   return (
@@ -14,7 +14,7 @@ export default function Home() {
           <ArrowRight className="h-5 w-5" />
         </Link>
       </div>
-      <UrlForm />
+      <ShortCodeCreator />
     </div>
   );
 }
