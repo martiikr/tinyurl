@@ -64,7 +64,7 @@ export default function UrlForm() {
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="relative">
           <Link
-            className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 dark:text-gray-500"
+            className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500"
             size={16}
           />
           <input
@@ -74,12 +74,12 @@ export default function UrlForm() {
             onChange={(e) => handleUrlChange(e.target.value)}
             placeholder="Paste URL here..."
             disabled={isLoading}
-            className="w-full pl-9 py-3 pr-4 border border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 placeholder-gray-500 dark:placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-300 dark:focus:ring-green-700 disabled:opacity-50"
+            className="w-full pl-9 py-3 pr-4 border border-gray-600 rounded-lg bg-gray-800 text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-700 disabled:opacity-50"
           />
         </div>
 
         {error && (
-          <div className="flex items-center space-x-2 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-700 p-3 rounded-lg text-red-700 dark:text-red-300">
+          <div className="flex items-center space-x-2 bg-red-900/20 border border-red-700 p-3 rounded-lg text-red-300">
             <AlertTriangle className="h-5 w-5 text-red-500" />
             <span className="text-sm">{error}</span>
           </div>
@@ -88,7 +88,7 @@ export default function UrlForm() {
         <button
           type="submit"
           disabled={!url.trim() || isLoading}
-          className="w-full py-3 px-4 bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 rounded-lg font-medium hover:bg-gray-800 dark:hover:bg-gray-200 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center justify-center gap-2"
+          className="w-full py-3 px-4 bg-gray-100 text-gray-900 rounded-lg font-medium hover:bg-gray-200 disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-green-700 flex items-center justify-center gap-2"
         >
           {isLoading ? (
             <>
@@ -101,7 +101,7 @@ export default function UrlForm() {
         </button>
 
         {successData && (
-          <div className="flex flex-col space-y-2 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-700 p-3 rounded-lg text-green-700 dark:text-green-300">
+          <div className="flex flex-col space-y-2 bg-green-900/20 border border-green-700 p-3 rounded-lg text-green-300">
             <div className="flex items-center space-x-2">
               <Check className="h-5 w-5 text-green-500" />
               <span className="font-semibold">Success!</span>
@@ -113,7 +113,7 @@ export default function UrlForm() {
                   href={`/${successData.shortCode}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-green-600 dark:text-green-400 hover:underline"
+                  className="text-green-400 hover:underline"
                 >
                   {successData.shortUrl}
                 </a>
