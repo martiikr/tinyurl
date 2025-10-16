@@ -1,20 +1,36 @@
 "use server";
 
 import { generateShortCode } from "../utils/generateShortCode";
-import { saveShortCode, getUrl } from "../utils/redis-storage";
+import { saveShortCode, getUrl, ratelimit } from "../utils/redis-storage";
 
 export type ShortenUrlResponse = {
   originalUrl: string;
   shortCode: string;
   message?: string;
   error?: string;
+  rateLimitInfo?: {
+    limit: number;
+    remaining: number;
+    reset: number;
+  };
 };
 
 export async function createShortCode(url: string): Promise<ShortenUrlResponse> {
+  const { success, limit, remaining, reset } = await ratelimit.limit("global");
+  const rateLimitInfo = { limit, remaining, reset };
+
   const baseResponse = {
     originalUrl: url,
     shortCode: "",
+    rateLimitInfo,
   };
+
+  if (!success) {
+    return {
+      ...baseResponse,
+      error: "Rate limit exceeded.",
+    };
+  }
 
   const invalidErrorMessage = getInvalidUrlMessage(url);
 
@@ -44,6 +60,7 @@ export async function createShortCode(url: string): Promise<ShortenUrlResponse> 
     originalUrl: url,
     shortCode,
     message: existingUrl ? "URL was already shortened" : "Short URL generated",
+    rateLimitInfo,
   };
 }
 

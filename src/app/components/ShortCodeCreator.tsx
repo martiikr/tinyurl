@@ -16,9 +16,14 @@ const ShortCodeCreator = () => {
   const [error, setError] = useState<string | null>(null);
   const [successData, setSuccessData] = useState<SuccessData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [rateLimit, setRateLimit] = useState<{
+    remaining: number;
+    limit: number;
+  } | null>(null);
 
   function handleUrlChange(newUrl: string) {
     setUrl(newUrl);
+    // clear previous messages when user starts typing
     if (error) setError(null);
     if (successData) setSuccessData(null);
   }
@@ -28,11 +33,20 @@ const ShortCodeCreator = () => {
     const formData = new FormData(e.target as HTMLFormElement);
     const urlValue = formData.get("url") as string;
 
+    // reset state
     setError(null);
     setSuccessData(null);
     setIsLoading(true);
 
     const responseData = await createShortCode(urlValue);
+
+    // update rate limit display
+    if (responseData.rateLimitInfo) {
+      setRateLimit({
+        remaining: responseData.rateLimitInfo.remaining,
+        limit: responseData.rateLimitInfo.limit,
+      });
+    }
 
     if (responseData.error) {
       setError(responseData.error);
@@ -40,6 +54,7 @@ const ShortCodeCreator = () => {
       return;
     }
 
+    // success! clear the input
     setSuccessData(responseData);
     setUrl("");
     setIsLoading(false);
@@ -87,6 +102,13 @@ const ShortCodeCreator = () => {
             "Create Link"
           )}
         </button>
+
+        {rateLimit && rateLimit.remaining === 0 && (
+          <div className="flex items-center space-x-2 bg-red-900/20 border border-red-700 p-3 rounded-lg text-red-300">
+            <AlertTriangle className="h-5 w-5 text-red-500" />
+            <span className="text-red-400">Rate limit reached</span>
+          </div>
+        )}
 
         {successData && (
           <div className="flex flex-col space-y-2 bg-green-900/20 border border-green-700 p-3 rounded-lg text-green-300">
