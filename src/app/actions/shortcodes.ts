@@ -15,7 +15,9 @@ export type ShortenUrlResponse = {
   };
 };
 
-export async function createShortCode(url: string): Promise<ShortenUrlResponse> {
+export async function createShortCode(
+  url: string
+): Promise<ShortenUrlResponse> {
   const { success, limit, remaining, reset } = await ratelimit.limit("global");
   const rateLimitInfo = { limit, remaining, reset };
 
@@ -41,26 +43,40 @@ export async function createShortCode(url: string): Promise<ShortenUrlResponse> 
     };
   }
 
-  const shortCode = generateShortCode(url);
-  const existingUrl = await getUrl(shortCode);
+  let shortCode: string;
+  let existingUrl: string | null;
 
-  // Handle case when different URLs produce the same short URL
-  if (existingUrl && existingUrl !== url) {
-    return {
-      ...baseResponse,
-      error: "Short code collision detected. Please try again.",
-    };
+  // Try to generate a unique short code
+  for (let i = 0; i < 10; i++) {
+    shortCode = generateShortCode(url, i);
+    existingUrl = await getUrl(shortCode);
+
+    // Found an unused short code
+    if (!existingUrl) {
+      await saveShortCode(shortCode, url);
+      return {
+        originalUrl: url,
+        shortCode,
+        message: "Short URL generated",
+        rateLimitInfo,
+      };
+    }
+
+    // Same URL already exists with this short code
+    if (existingUrl === url) {
+      return {
+        originalUrl: url,
+        shortCode,
+        message: "URL was already shortened",
+        rateLimitInfo,
+      };
+    }
   }
 
-  if (!existingUrl) {
-    await saveShortCode(shortCode, url);
-  }
-
+  // Could not generate a unique short code
   return {
-    originalUrl: url,
-    shortCode,
-    message: existingUrl ? "URL was already shortened" : "Short URL generated",
-    rateLimitInfo,
+    ...baseResponse,
+    error: "Unable to generate a unique short URL. Please try again later.",
   };
 }
 
@@ -76,4 +92,3 @@ const getInvalidUrlMessage = (url?: string): string | undefined => {
     return "Invalid URL format";
   }
 };
-
